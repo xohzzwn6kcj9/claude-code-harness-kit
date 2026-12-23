@@ -60,7 +60,8 @@ pas "$G/sleep-poll-guard.sh"      "$(bashp 'while read l; do echo $l; done < f')
 pas "$G/sleep-poll-guard.sh"      "$(bashp $'git commit -m \'fix\nuse a while/until loop with sleep 3\ndone\'')" 'multi-line quoted -m w/ while+sleep (was FP)'
 
 den "$G/grep-tool-guard.sh"       "$(bashp 'grep -rn x --include=*.py .')" 'unquoted include glob'
-nd  "$G/grep-tool-guard.sh"       "$(bashp "grep -rn x --include='*.py' .")" 'quoted include glob (nudge ok, not deny)'
+pas "$G/grep-tool-guard.sh"       "$(bashp "grep -rn x --include='*.py' .")" 'quoted include glob'
+pas "$G/grep-tool-guard.sh"       "$(bashp "find . -name '*.py'")"        'find -name'
 pas "$G/grep-tool-guard.sh"       "$(bashp 'cat file.txt')"               'unrelated command'
 
 blk "$G/temp-dir-guard.sh"        "$(writep '/tmp/x.txt')"             'Write into /tmp'
