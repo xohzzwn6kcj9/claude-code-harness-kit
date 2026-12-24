@@ -63,6 +63,11 @@ den "$G/grep-tool-guard.sh"       "$(bashp 'grep -rn x --include=*.py .')" 'unqu
 pas "$G/grep-tool-guard.sh"       "$(bashp "grep -rn x --include='*.py' .")" 'quoted include glob'
 pas "$G/grep-tool-guard.sh"       "$(bashp "find . -name '*.py'")"        'find -name'
 pas "$G/grep-tool-guard.sh"       "$(bashp 'cat file.txt')"               'unrelated command'
+pas "$G/grep-tool-guard.sh"       "$(bashp $'cat > n.md <<\'EOF\'\ngrep --include=*.py x\nEOF')" 'glob text in quoted heredoc body'
+pas "$G/grep-tool-guard.sh"       "$(bashp $'cat > n.md <<EOF\ngrep --include=*.py x\nEOF')" 'glob text in unquoted heredoc body'
+den "$G/grep-tool-guard.sh"       "$(bashp $'cat > n.md <<\'EOF\'\ntext\nEOF\ngrep -rn x --include=*.py .')" 'real grep after a heredoc'
+den "$G/grep-tool-guard.sh"       "$(bashp $'grep -rn x --include=*.py .; cat <<\'EOF\'\ntext\nEOF')" 'real grep before a heredoc'
+den "$G/grep-tool-guard.sh"       "$(bashp $'cat <<\'EOF\'\ngrep -rn x --include=*.py .')" 'unterminated heredoc still checked'
 
 blk "$G/temp-dir-guard.sh"        "$(writep '/tmp/x.txt')"             'Write into /tmp'
 blk "$G/temp-dir-guard.sh"        "$(bashp 'echo hi > /var/tmp/y')"    'redirect into /var/tmp'
