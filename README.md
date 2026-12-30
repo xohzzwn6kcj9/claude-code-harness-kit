@@ -237,6 +237,8 @@ bash ~/.claude/skills/worktree/scripts/worktree.sh cleanup my-feature   # 멱등
   돌려 실패 시 push를 중단합니다.
 - **`push` vs `pr`**: `push`는 push까지만(리뷰 봇이나 직접 PR을 여는 경우), `pr`은 target으로 GitHub
   PR까지 생성(gh + GitHub remote일 때). **remote가 없으면** 둘 다 로컬 머지 안내로 degrade합니다.
+- `create`/`push`/`pr`/`cleanup`은 워크트리 안이나 하위 폴더에서 불러도 스스로 메인 워크트리로 옮겨 가
+  실행합니다(메인 워크트리는 base 브랜치에 있어야 합니다).
 - 출력은 `--tail N` / `--head N`으로 줄일 수 있습니다(파이프 불필요).
 
 [`skills/worktree/SKILL.md`](skills/worktree/SKILL.md) 참고. `./install.sh --worktree`로 설치.
@@ -315,9 +317,10 @@ bash ~/.claude/skills/worktree/scripts/worktree.sh cleanup my-feature   # 멱등
 ```
 bash tests/run.sh          # 읽기 전용 훅 + 시크릿 읽기 가드 (150+ 케이스)
 bash tests/guards.test.sh  # 독립 가드들 (가드별 차단/통과)
+bash tests/worktree.test.sh  # worktree 스킬 (어느 폴더에서 불러도 동작)
 ```
 
-둘 다 기본 macOS `/bin/bash` 3.2와 최신 Linux bash에서 동작합니다. `jq`(+ 가드 스위트에는
+모두 기본 macOS `/bin/bash` 3.2와 최신 Linux bash에서 동작합니다. `jq`(+ 가드 스위트에는
 `python3`)가 필요합니다.
 
 ## 라이선스
