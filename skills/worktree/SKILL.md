@@ -50,7 +50,10 @@ as `key=value`, never `source`d (a repo file must not run as shell).
 
 ## Workflow
 
-1. **Create** (from the main worktree, on the base branch):
+`create` / `push` / `pr` / `cleanup` run from any cwd in the repo: the script moves to the main
+worktree by itself. The main worktree must be on the base branch.
+
+1. **Create**:
    ```bash
    bash ~/.claude/skills/worktree/scripts/worktree.sh create <feature>
    ```
@@ -67,7 +70,7 @@ as `key=value`, never `source`d (a repo file must not run as shell).
    On conflict it leaves the merge **in progress** (prints the files + `git merge --abort`) so you
    resolve in place; runnable from the main worktree or from inside the feature worktree.
 
-4. **Push or PR** (from the main worktree):
+4. **Push or PR**:
    - `push <feature>` — merge base in → run the test gate → push the branch. No PR. Use this when
      PR creation is handled elsewhere (a reviewer bot, or you open it manually).
    - `pr <feature>` — same, then open a GitHub PR `<feature> → <target>` (only when `gh` is
@@ -93,7 +96,7 @@ as `key=value`, never `source`d (a repo file must not run as shell).
    **No remote?** `push`/`pr` skip the push and print local-merge guidance
    (`git switch <target> && git merge <feature>`) — the worktree + test gate still ran.
 
-5. **Cleanup** (from the main worktree, on the base branch):
+5. **Cleanup**:
    ```bash
    bash ~/.claude/skills/worktree/scripts/worktree.sh cleanup <feature>
    ```
@@ -105,4 +108,5 @@ as `key=value`, never `source`d (a repo file must not run as shell).
 
 - Never `git checkout`/`switch` a feature branch in the main worktree — it must stay on the base.
 - Never delete branches — they are preserved.
-- Run `cleanup` from the main worktree, never from inside `.worktree/`.
+- A cwd inside `.worktree/` is never a reason to skip `cleanup`. If it removes the worktree your shell
+  is in, `cd` to the main worktree afterwards (the script prints the path).

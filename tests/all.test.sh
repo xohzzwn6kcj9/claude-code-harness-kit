@@ -1,5 +1,5 @@
 #!/bin/bash
-# Single-command kit test gate — runs BOTH suites under EVERY installed bash.
+# Single-command kit test gate — runs EVERY suite under EVERY installed bash.
 #
 #   bash tests/all.test.sh
 #
@@ -18,9 +18,9 @@
 #   auto-approves it with NO prompt — and the loop/expansion run safely INSIDE the trusted
 #   script, where the approver never has to reason about them.
 #
-# WHY a sweep: both suites must pass on macOS /bin/bash 3.2 AND modern Linux bash. This runner
+# WHY a sweep: every suite must pass on macOS /bin/bash 3.2 AND modern Linux bash. This runner
 # discovers every distinct bash on the box (PATH + /bin + Homebrew + /usr/local), dedupes by
-# resolved path, and runs run.sh + guards.test.sh under each. On a box with only bash 3.2 it
+# resolved path, and runs each suite under each. On a box with only bash 3.2 it
 # reports that one and moves on — CI (.github/workflows/ci.yml) is the authoritative
 # cross-version check via its ubuntu+macos matrix.
 #
@@ -66,6 +66,9 @@ for b in $BASHES; do
 
   RUNS=$((RUNS+1))
   if "$b" "$TESTS/guards.test.sh"; then :; else FAILS=$((FAILS+1)); echo "FAIL: guards.test.sh under $b"; fi
+
+  RUNS=$((RUNS+1))
+  if "$b" "$TESTS/worktree.test.sh"; then :; else FAILS=$((FAILS+1)); echo "FAIL: worktree.test.sh under $b"; fi
 done
 
 echo

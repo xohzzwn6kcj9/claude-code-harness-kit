@@ -69,3 +69,8 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: bash tests/guards.test.sh
+
+      - name: Worktree skill tests (tests/worktree.test.sh)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash tests/worktree.test.sh

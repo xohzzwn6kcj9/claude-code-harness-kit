@@ -75,16 +75,17 @@ ensure_gitignore() {
     fi
 }
 
-# Must be in the main worktree (not inside .worktree/) and on the base branch.
+# Move to the main worktree (callers use paths relative to its root); it must be on the base branch.
 require_main_worktree() {
-    case "$(pwd)" in
-        *"/${WORKTREE_DIR}/"*) echo "[error] cwd is inside a worktree — cd to the main worktree first." >&2; exit 1 ;;
-    esac
-    local base cur
+    local main_root base cur
+    main_root="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
+    # In a submodule git lists the git dir here, not the checkout.
+    [ -e "${main_root}/.git" ] || main_root="$(git rev-parse --show-toplevel)"
+    cd "$main_root"
     base="$(resolve_base)"
     cur="$(git rev-parse --abbrev-ref HEAD)"
     if [ "$cur" != "$base" ]; then
-        echo "[error] Run from the main worktree on the base branch '${base}' (current: '${cur}')." >&2
+        echo "[error] The main worktree must be on the base branch '${base}' (current: '${cur}')." >&2
         exit 1
     fi
 }
@@ -254,7 +255,7 @@ cmd_pr() {
 }
 
 cmd_cleanup() {
-    local feature="$1" worktree_path="${WORKTREE_DIR}/$1"
+    local feature="$1" worktree_path="${WORKTREE_DIR}/$1" caller_dir="$PWD"
     require_main_worktree
     # Idempotent / skip-if-gone: a concurrent session or prior run may already have removed it.
     if git worktree list --porcelain | grep -qE "^worktree .*/${WORKTREE_DIR}/${feature}$"; then
@@ -270,6 +271,9 @@ cmd_cleanup() {
     fi
     git worktree prune
     echo "[success] Worktree '${worktree_path}' cleaned up (branch '${feature}' preserved)."
+    if [ ! -d "$caller_dir" ]; then
+        echo "[info] Your shell's cwd no longer exists. Run: cd '${PWD}'"
+    fi
 }
 
 # ----------------------------------------------------------------- main
