@@ -26,6 +26,11 @@ COMMAND=$(jq -r '.tool_input.command')
 # Gate 1: command is compound (has a chain operator).
 printf '%s\n' "$COMMAND" | grep -qE '&&|\|\||;' || exit 0
 
+# Reduce a quoted `cd` target to its first character, so both gates judge the path and not the quote.
+COMMAND=$(printf '%s\n' "$COMMAND" | sed -E \
+  -e 's/(^|[|&;])([[:space:]]*cd[[:space:]]+)"([^"])[^"]*"/\1\2\3/g' \
+  -e "s/(^|[|&;])([[:space:]]*cd[[:space:]]+)'([^'])[^']*'/\1\2\3/g")
+
 # Gate 2: a `cd` segment whose first arg char is relative (not / ~ $, and not an
 # operator/space — which would be a bare `cd` to $HOME).
 if printf '%s\n' "$COMMAND" | grep -qE '(^|[|&;])[[:space:]]*cd[[:space:]]+[^-/~$&|;[:space:]]'; then
